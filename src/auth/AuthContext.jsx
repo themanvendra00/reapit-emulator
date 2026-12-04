@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, useState } from 'react';
 // front-end login screen for this admin tool — the emulator API itself
 // does not require authentication.
 const VALID_EMAIL = 'admin@soleshire.com';
-const VALID_PASSWORD = 'Emulator@123';
+const VALID_PASSWORD = 'Test@12345';
 
 const SESSION_KEY = 'emulatorAuthSession';
 

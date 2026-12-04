@@ -21,7 +21,7 @@ npm run dev
 Opens on `http://localhost:5173`. Sign in with the hardcoded demo credentials:
 
 - **Email:** `admin@soleshire.com`
-- **Password:** `Emulator@123`
+- **Password:** `Test@12345`
 
 (This gate only protects the admin UI itself — the emulator API has no
 authentication, matching the live server.)

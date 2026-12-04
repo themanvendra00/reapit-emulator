@@ -75,10 +75,6 @@ export default function Login() {
             Sign in
           </Button>
         </form>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Demo credentials — admin@soleshire.com / Emulator@123
-        </p>
       </div>
     </div>
   );

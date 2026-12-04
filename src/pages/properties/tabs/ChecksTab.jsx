@@ -19,16 +19,16 @@ const STATUSES = ['needed', 'arranging', 'completed', 'notNeeded'];
 
 const DEFAULT_CHECKS = [
   { description: 'Confirmation of Instruction', type: 'preInstruction', status: 'completed' },
-  { description: 'Sign Terms & Conditions', type: 'preInstruction', status: 'needed' },
-  { description: 'Proof of ID & Address', type: 'preInstruction', status: 'needed' },
-  { description: 'Prepaid Advertising', type: 'preInstruction', status: 'needed' },
-  { description: 'BER Rating Certificate', type: 'preInstruction', status: 'needed' },
+  { description: 'Signed Terms & Conditions', type: 'preInstruction', status: 'needed' },
+  { description: 'Proof of ID and Address', type: 'preInstruction', status: 'needed' },
+  { description: 'PrePaid Advertising', type: 'preInstruction', status: 'needed' },
+  { description: 'BER Rating Cert', type: 'preInstruction', status: 'needed' },
   { description: 'BER Advisory Report', type: 'preInstruction', status: 'needed' },
   { description: 'Property Description', type: 'preInstruction', status: 'needed' },
-  { description: 'Photos & Videos', type: 'preInstruction', status: 'needed' },
-  { description: 'Solicitor Details', type: 'preInstruction', status: 'needed' },
+  { description: 'Photos/Video', type: 'preInstruction', status: 'needed' },
+  { description: "Solicitor's Details", type: 'preInstruction', status: 'needed' },
   { description: 'Service Charges', type: 'preInstruction', status: 'needed' },
-  { description: 'Rents & Yields', type: 'preInstruction', status: 'needed' },
+  { description: 'Rent & Yields', type: 'preInstruction', status: 'needed' },
   { description: 'Certificates & Documents', type: 'preInstruction', status: 'needed' },
 ];
 
@@ -42,6 +42,7 @@ export default function ChecksTab({ propertyId }) {
   const [pendingStatus, setPendingStatus] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [loadingChecks, setLoadingChecks] = useState(false);
+  const [completingAll, setCompletingAll] = useState(false);
 
   const handleLoadChecks = async () => {
     setLoadingChecks(true);
@@ -60,6 +61,36 @@ export default function ChecksTab({ propertyId }) {
       }
     } finally {
       setLoadingChecks(false);
+    }
+  };
+
+  const handleCompleteAll = async () => {
+    const incomplete = data.items.filter((check) => check.status !== 'completed');
+    if (incomplete.length === 0) {
+      toast.info('All checks are already completed');
+      return;
+    }
+    setCompletingAll(true);
+    try {
+      let successCount = 0;
+      for (const check of incomplete) {
+        try {
+          await updateCheck.mutateAsync({ checkId: check.id, body: { status: 'completed' }, etag: check._eTag });
+          setPendingStatus((prev) => {
+            const next = { ...prev };
+            delete next[check.id];
+            return next;
+          });
+          successCount += 1;
+        } catch (err) {
+          toast.error(`Failed to update "${check.description}": ${err.message}`);
+        }
+      }
+      if (successCount > 0) {
+        toast.success(`Marked ${successCount} of ${incomplete.length} checks as completed`);
+      }
+    } finally {
+      setCompletingAll(false);
     }
   };
 
@@ -91,6 +122,11 @@ export default function ChecksTab({ propertyId }) {
         <Button variant="secondary" onClick={handleLoadChecks} loading={loadingChecks}>
           Load checks
         </Button>
+        {!isLoading && !isError && data.items.length > 0 && (
+          <Button variant="secondary" onClick={handleCompleteAll} loading={completingAll}>
+            All complete
+          </Button>
+        )}
         <Button onClick={() => setAddOpen(true)}>+ Add check</Button>
       </div>
 
