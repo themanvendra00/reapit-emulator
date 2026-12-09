@@ -1,25 +1,25 @@
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import Modal from '../../components/ui/Modal.jsx';
-import Button from '../../components/ui/Button.jsx';
-import { Input, Label, Select } from '../../components/ui/Field.jsx';
-import { useUpdateProperty } from '../../features/properties/api.js';
-import { useVendorOptions } from '../../features/vendors/api.js';
-import { titleCase, vendorDisplayName } from '../../lib/format.js';
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import Modal from "../../components/ui/Modal.jsx";
+import Button from "../../components/ui/Button.jsx";
+import { Input, Label, Select } from "../../components/ui/Field.jsx";
+import { useUpdateProperty } from "../../features/properties/api.js";
+import { useVendorOptions } from "../../features/vendors/api.js";
+import { titleCase, vendorDisplayName } from "../../lib/format.js";
 
 const SELLING_STATUSES = [
-  'preAppraisal',
-  'valuation',
-  'paidValuation',
-  'forSale',
-  'forSaleUnavailable',
-  'underOffer',
-  'underOfferUnavailable',
-  'reserved',
-  'exchanged',
-  'completed',
-  'soldExternally',
-  'withdrawn',
+  "preAppraisal",
+  "valuation",
+  "paidValuation",
+  "forSale",
+  "forSaleUnavailable",
+  "underOffer",
+  "underOfferUnavailable",
+  "reserved",
+  "exchanged",
+  "completed",
+  "soldExternally",
+  "withdrawn",
 ];
 
 export default function PropertyEditModal({ property, open, onClose }) {
@@ -30,15 +30,16 @@ export default function PropertyEditModal({ property, open, onClose }) {
   useEffect(() => {
     if (property && open) {
       setForm({
-        status: property.selling?.status || '',
-        price: property.selling?.price ?? '',
-        vendorId: property.selling?.vendorId || '',
-        berRating: property.regional?.irl?.buildingEnergyRating?.rating || '',
-        negotiatorId: property.negotiatorId || '',
-        bedrooms: property.bedrooms ?? '',
-        bathrooms: property.bathrooms ?? '',
-        receptions: property.receptions ?? '',
-        parkingSpaces: property.parkingSpaces ?? '',
+        status: property.selling?.status || "",
+        price: property.selling?.price ?? "",
+        vendorId: property.selling?.vendorId || "",
+        berRating: property.regional?.irl?.buildingEnergyRating?.rating || "",
+        negotiatorId: property.negotiatorId || "",
+        bedrooms: property.bedrooms ?? "",
+        bathrooms: property.bathrooms ?? "",
+        receptions: property.receptions ?? "",
+        parkingSpaces: property.parkingSpaces ?? "",
+        adBudget: property.extrasField?.pAdBudget ?? "",
       });
     }
   }, [property, open]);
@@ -53,7 +54,7 @@ export default function PropertyEditModal({ property, open, onClose }) {
       selling: {
         ...property.selling,
         status: form.status || undefined,
-        price: form.price === '' ? undefined : Number(form.price),
+        price: form.price === "" ? undefined : Number(form.price),
         vendorId: form.vendorId || undefined,
       },
       regional: {
@@ -67,14 +68,23 @@ export default function PropertyEditModal({ property, open, onClose }) {
         },
       },
       negotiatorId: form.negotiatorId || undefined,
-      bedrooms: form.bedrooms === '' ? undefined : Number(form.bedrooms),
-      bathrooms: form.bathrooms === '' ? undefined : Number(form.bathrooms),
-      receptions: form.receptions === '' ? undefined : Number(form.receptions),
-      parkingSpaces: form.parkingSpaces === '' ? undefined : Number(form.parkingSpaces),
+      bedrooms: form.bedrooms === "" ? undefined : Number(form.bedrooms),
+      bathrooms: form.bathrooms === "" ? undefined : Number(form.bathrooms),
+      receptions: form.receptions === "" ? undefined : Number(form.receptions),
+      parkingSpaces:
+        form.parkingSpaces === "" ? undefined : Number(form.parkingSpaces),
+      extrasField: {
+        ...property.extrasField,
+        pAdBudget: form.adBudget === "" ? undefined : Number(form.adBudget),
+      },
     };
     try {
-      await updateProperty.mutateAsync({ id: property.id, body, etag: property._eTag });
-      toast.success('Property updated');
+      await updateProperty.mutateAsync({
+        id: property.id,
+        body,
+        etag: property._eTag,
+      });
+      toast.success("Property updated");
       onClose();
     } catch (err) {
       toast.error(err.message);
@@ -131,7 +141,9 @@ export default function PropertyEditModal({ property, open, onClose }) {
             <Input
               id="negotiatorId"
               value={form.negotiatorId}
-              onChange={(e) => setForm({ ...form, negotiatorId: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, negotiatorId: e.target.value })
+              }
             />
           </div>
           <div>
@@ -155,7 +167,19 @@ export default function PropertyEditModal({ property, open, onClose }) {
               id="berRating"
               placeholder="e.g. C3"
               value={form.berRating}
-              onChange={(e) => setForm({ ...form, berRating: e.target.value.toUpperCase() })}
+              onChange={(e) =>
+                setForm({ ...form, berRating: e.target.value.toUpperCase() })
+              }
+            />
+          </div>
+          <div>
+            <Label htmlFor="adBudget">Prepaid Advertising Amount</Label>
+            <Input
+              id="adBudget"
+              type="number"
+              min="0"
+              value={form.adBudget}
+              onChange={(e) => setForm({ ...form, adBudget: e.target.value })}
             />
           </div>
         </div>
@@ -198,7 +222,9 @@ export default function PropertyEditModal({ property, open, onClose }) {
               type="number"
               min="0"
               value={form.parkingSpaces}
-              onChange={(e) => setForm({ ...form, parkingSpaces: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, parkingSpaces: e.target.value })
+              }
             />
           </div>
         </div>
