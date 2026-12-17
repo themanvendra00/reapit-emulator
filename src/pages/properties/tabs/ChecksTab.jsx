@@ -12,10 +12,12 @@ import Modal from '../../../components/ui/Modal.jsx';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog.jsx';
 import { Input, Label, Select } from '../../../components/ui/Field.jsx';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/table.jsx';
+import Pagination from '../../../components/ui/Pagination.jsx';
 import { FullPageSpinner, ErrorBanner, EmptyState } from '../../../components/ui/Feedback.jsx';
 import { formatDate, titleCase } from '../../../lib/format.js';
 
 const STATUSES = ['needed', 'arranging', 'completed', 'notNeeded'];
+const PAGE_SIZE = 20;
 
 const DEFAULT_CHECKS = [
   { description: 'Confirmation of Instruction', type: 'preInstruction', status: 'completed' },
@@ -33,7 +35,8 @@ const DEFAULT_CHECKS = [
 ];
 
 export default function ChecksTab({ propertyId }) {
-  const { data, isLoading, isError, error, refetch } = usePropertyChecks(propertyId);
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, error, refetch } = usePropertyChecks(propertyId, { page, pageSize: PAGE_SIZE });
   const createCheck = useCreatePropertyCheck(propertyId);
   const updateCheck = useUpdatePropertyCheck(propertyId);
   const deleteCheck = useDeletePropertyCheck(propertyId);
@@ -198,6 +201,12 @@ export default function ChecksTab({ propertyId }) {
               })}
             </TableBody>
           </Table>
+          <Pagination
+            page={page}
+            totalPages={data.totalPageCount}
+            totalCount={data.totalCount}
+            onPageChange={setPage}
+          />
         </div>
       )}
 

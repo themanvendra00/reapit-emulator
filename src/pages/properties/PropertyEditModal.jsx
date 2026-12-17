@@ -46,6 +46,10 @@ export default function PropertyEditModal({ property, open, onClose }) {
 
   const handleSave = async () => {
     if (!form) return;
+    if (form.adBudget !== "" && Number(form.adBudget) <= 0) {
+      toast.error("Prepaid Advertising Amount must be greater than 0");
+      return;
+    }
     // The emulator replaces nested objects (selling, regional, etc.) wholesale
     // on PATCH rather than merging field-by-field, so we have to spread the
     // existing nested object back in or unedited fields (tenure, fee,
@@ -174,10 +178,11 @@ export default function PropertyEditModal({ property, open, onClose }) {
           </div>
           <div>
             <Label htmlFor="adBudget">Prepaid Advertising Amount</Label>
-            <Input
+            <Input  
               id="adBudget"
               type="number"
-              min="0"
+              min="0.01"
+              step="0.01"
               value={form.adBudget}
               onChange={(e) => setForm({ ...form, adBudget: e.target.value })}
             />
